@@ -325,7 +325,7 @@ async function init() {
     statusEl.style.display = 'none';
     document.getElementById('content').style.display = 'block';
   } catch (err) {
-    statusEl.innerHTML = '資料讀取失敗：' + err.message + '<br>請確認 Apps Script 已部署為網頁應用程式，且存取權限允許讀取。';
+    statusEl.innerHTML = '資料讀取失敗：' + escHtml(err.message) + '<br>請確認 Apps Script 已部署為網頁應用程式，且存取權限允許讀取。';
   }
 }
 
@@ -626,12 +626,17 @@ function renderShareList(obj, visitsObj) {
     row.className = 'share-row';
     row.innerHTML =
       '<span class="dot" style="background:' + color + '"></span>' +
-      '<span class="share-name">' + name + '</span>' +
+      '<span class="share-name">' + escHtml(name) + '</span>' +
       '<span class="share-count">' + rnd(count) + ' 人次<span style="color:var(--text-sub)">／' + rnd(visits) + ' 次</span></span>' +
       '<span class="share-pct">' + pct + '%</span>' +
       '<span class="bar-track"><span class="bar-fill" style="width:' + pct + '%;background:' + color + '"></span></span>';
     wrap.appendChild(row);
   });
+}
+
+// 名稱來自表單填寫內容，顯示前先跳脫，避免被當成網頁程式碼執行
+function escHtml(v) {
+  return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
 function renderRankTable(containerId, obj, unitLabel) {
@@ -648,7 +653,7 @@ function renderRankTable(containerId, obj, unitLabel) {
     const pct = Math.round((count / total) * 1000) / 10;
     const rankCls = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
     html += '<tr><td><span class="rank-badge ' + rankCls + '">' + (i + 1) + '</span></td>' +
-      '<td>' + name + '</td>' +
+      '<td>' + escHtml(name) + '</td>' +
       '<td style="text-align:right">' + rnd(count) + '</td>' +
       '<td style="text-align:right" class="rank-pct">' + pct + '%</td></tr>';
   });
@@ -681,7 +686,7 @@ function renderRankTable2(containerId, obj, visitsObj, unitLabel, unitLabel2) {
     const pct = Math.round(((useVisits ? visits : count) / total) * 1000) / 10;
     const rankCls = i === 0 ? 'r1' : i === 1 ? 'r2' : i === 2 ? 'r3' : '';
     html += '<tr><td><span class="rank-badge ' + rankCls + '">' + (i + 1) + '</span></td>' +
-      '<td>' + name + '</td>' +
+      '<td>' + escHtml(name) + '</td>' +
       '<td style="text-align:right">' + rnd(count) + '</td>' +
       '<td style="text-align:right">' + rnd(visits) + '</td>' +
       '<td style="text-align:right" class="rank-pct">' + pct + '%</td></tr>';
@@ -732,7 +737,7 @@ async function updateLoanRankTable() {
       '借用人次（' + rangeLabel() + '）', '借用次數（' + rangeLabel() + '）');
   } catch (err) {
     if (myToken !== loanRankFetchToken) return;
-    wrap.innerHTML = '<div class="empty-note">外借教具排行讀取失敗：' + err.message + '</div>';
+    wrap.innerHTML = '<div class="empty-note">外借教具排行讀取失敗：' + escHtml(err.message) + '</div>';
   }
 }
 
